@@ -35,8 +35,18 @@ main{position:fixed;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bot
 @keyframes hop{50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){#phone b{animation:none}}
 #panel{position:absolute;left:8px;right:8px;bottom:68px;max-height:66%;overflow:auto;margin:0;z-index:3;background:#1d2030f5;border:4px solid #ffd23f;box-shadow:6px 6px 0 #000a}
-#panel button{border:3px solid #14101c;background:#3b3f66;box-shadow:inset 0 -4px 0 #0004,0 3px 0 #000;font-weight:700}</style></head><body><main>
+#panel button{border:3px solid #14101c;background:#3b3f66;box-shadow:inset 0 -4px 0 #0004,0 3px 0 #000;font-weight:700}#snd{position:absolute;top:74px;right:8px;width:44px;margin:0;z-index:2;background:#14101ccc;border-radius:6px}
+#toast{position:absolute;top:8px;left:12px;right:12px;z-index:9;padding:12px;background:#f2f2f7;color:#14101c;font-weight:700;border-radius:14px;box-shadow:0 4px 12px #0008}#toast[hidden]{display:none}
+#ph .m{width:fit-content}#menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px;text-align:center;background:linear-gradient(#141433,#3b2466 60%,#dfeaf5 60%)}
+#menu[hidden],#ask[hidden]{display:none}#menu h1{font-size:38px;line-height:1.15;color:#ffd23f;text-shadow:4px 4px 0 #14101c;margin:0 0 40px}
+#menu button{font-weight:800;font-size:22px;padding:16px;border:4px solid #14101c;background:#ff8a1f;color:#fff;text-shadow:2px 2px 0 #14101c;box-shadow:0 6px 0 #14101c}
+#menu #set{background:#7c4dff}
+#ask{position:fixed;left:24px;right:24px;top:38%;z-index:10;padding:28px;text-align:center;font-size:28px;font-weight:900;background:#fff;color:#14101c;border:6px solid #ff2d55;border-radius:10px}
+.reels{display:flex;gap:8px;margin:12px 0}.reels span{flex:1;height:84px;line-height:84px;text-align:center;font-size:44px;background:#fff;border:4px solid #ffd23f;border-radius:8px}
+.reels span.go{animation:roll .12s linear infinite}@keyframes roll{from{transform:translateY(-6px)}to{transform:translateY(6px)}}</style></head><body><div id="menu"><h1>СИСАДМИН<br>ИЗ БРОННИЦ</h1><button id="play">▶ ИГРАТЬ</button><button id="set">⚙ НАСТРОЙКИ</button></div><div id="ask" hidden role="alert">ты долбоеб?</div>
+<main>
 <div id="hud"></div>
+<button id="snd" aria-label="звук">🔊</button><div id="toast" hidden role="status"></div>
 <canvas id="c" width="360" height="420" aria-label="карта"></canvas>
 <button id="act" disabled>Води пальцем, чтобы ходить</button>
 <button id="phone" aria-label="Телефон"><i></i>ТЕЛЕФОН<b>!</b></button>
@@ -54,10 +64,10 @@ const maps=[
 {bg:"#3f6b45",start:[150,390],roads:[[0,330,720,56,"ул. Советская"],[0,640,720,56,"ул. Льва Толстого"],[190,0,56,900,"ул. Московская"],[500,0,56,900,"ул. Пушкинская"]],
 water:[580,720,140,180],places:[
 [40,400,110,80,"Твой дом","#b5793c","home"],[270,200,130,100,"Архангельский собор","#e8e2c8","church"],[270,410,120,80,"Шарага","#8b5a8f","study"],
-[40,220,120,80,"Заказы (ПК)","#3d6fa8","work"],[580,240,110,70,"Пятёрочка у дома","#a8433d","shop"],[580,400,110,70,"Остановка 324","#c9a227","bus"],[270,720,130,60,"Бельское озеро","#4b7f9c","lake"],
+[40,220,120,80,"Заказы (ПК)","#3d6fa8","work"],[580,240,110,70,"Пятёрочка у дома","#a8433d","shop"],[580,400,110,70,"324 в Москву 200₽","#c9a227","bus"],[270,720,130,60,"Бельское озеро","#4b7f9c","lake"],
 [580,520,120,70,"Рынок","#2e8b7a","market"],[40,720,120,70,"Гаражи","#6d6258","garage"],[270,540,130,70,"ДК","#a0527a","dk"],[580,80,120,80,"Алиби","#5b2a86","alibi"]]},
 {bg:"#55586a",start:[360,520],roads:[[0,430,720,70,"Лубянский проезд"],[330,0,70,900,"ул. Маросейка"]],places:[
-[200,520,110,60,"324: домой","#c9a227","back"],[430,520,120,70,"м. Китай-город","#a8433d","metro"],[150,300,140,90,"Ильинский сквер","#3f6b45","girl"],[450,300,140,90,"Лавка у падика","#8b5a8f","girl"],[450,640,150,90,"Бар «Кринж»","#3d3d55","girl"],[140,640,140,80,"Радиорынок","#2e6b8b","radio"],[150,150,140,80,"Кофейня","#7a5232","coffee"]]}];
+[200,520,110,60,"Домой 200₽","#c9a227","back"],[430,520,120,70,"м. Китай-город","#a8433d","metro"],[150,300,140,90,"Ильинский сквер","#3f6b45","girl"],[450,300,140,90,"Лавка у падика","#8b5a8f","girl"],[450,640,150,90,"Бар «Кринж»","#3d3d55","girl"],[140,640,140,80,"Радиорынок","#2e6b8b","radio"],[150,150,140,80,"Кофейня","#7a5232","coffee"]]}];
 const pcs=[...Array(10).keys()].map(i=>[30+i%5*64,i<5?110:240,44,40,"Комп №"+(i+1),"#222","pc"]);
 maps.push({bg:"#1a1426",start:[180,335],roads:[],places:[[92,160,34,34,"Стёпа","#27ae60","stepa"],[220,290,34,34,"Ярик","#c0392b","yarik"],...pcs,[135,375,90,34,"Выход","#6b3f24","exit"]]});
 const bud={"Стёпа":[["О, практикант вернулся. Чай будешь?","Буду","Тогда и мне сделай","Я на работе","Ты в компклубе. Тут никто не на работе"],["У меня фпс 12. Это норма?","Закрой 40 вкладок","Там важное. Там коты","Норма, кинематограф","Наконец-то кто-то понимает"],["Я мышку на клавиатуру пролил. То есть чай","Выключай и переворачивай","Мышку или себя?","Ставь в рис","Рис я уже съел"],["Го катку после смены?","Го","Только чур не ной","Мне в шарагу","Ты? В шарагу? Ярик, вызывай врача"],["Админ, комп сам открывает браузер","Проверим автозагрузку","А я думал, домовой","Это любовь","Тогда пусть купит мне шаверму"]],
@@ -66,8 +76,8 @@ function buddy(n){const d=draw("b"+n,bud[n],()=>true),say=r=>show(n+": «"+r+"»
 const leave=()=>s.city==2?close():home();
 function enter(c,x_,y_){go(c);if(x_)p={x:x_,y:y_};close()}
 let p={x:maps[s.city].start[0],y:maps[s.city].start[1]},v={x:0,y:0},keys={},drag=null;
-function hud(){$("hud").textContent=`День ${s.day} · ${ranks[s.lvl]}\n💰${s.money}₽ ⚡${s.en} 📚${s.xp}/${(s.lvl+1)*3} 🖤${s.girls.length}`;$("hud").style.whiteSpace="pre";try{localStorage.setItem("sis",JSON.stringify(s))}catch(e){}}
-function show(t,list){clearInterval(timer);open=true;$("tv").hidden=true;v={x:0,y:0};drag=null;keys={};$("panel").hidden=false;$("text").textContent=t;$("btns").textContent="";
+function hud(){$("hud").textContent=`День ${s.day} · ${ranks[s.lvl]}\n💰${s.money}₽ ⚡${s.en} 📚${s.xp}/${(s.lvl+1)*4} 🖤${s.girls.length}`;$("hud").style.whiteSpace="pre";try{localStorage.setItem("sis",JSON.stringify(s))}catch(e){}}
+function show(t,list){clearInterval(timer);open=true;$("tv").hidden=true;$("tv").height=100;$("btns").style.display="";v={x:0,y:0};drag=null;keys={};$("panel").hidden=false;$("text").textContent=t;$("btns").textContent="";
  for(const [n,f,off] of list||[["Ок",close]]){const b=document.createElement("button");b.textContent=n;b.disabled=!!off;b.onclick=f;$("btns").append(b)}hud();$("panel").scrollIntoView({block:"nearest"})}
 function close(){clearInterval(timer);open=false;$("panel").hidden=true;hud();scrollTo(0,0)}
 const tired=n=>s.en<n&&(show("Сил нет. Поспи дома или купи белый монстр."),true);
@@ -91,18 +101,18 @@ const jobs=[
 [2,"Склад: Wi-Fi не добивает до дальнего угла.","Поставить точку доступа","Кричать пароль","Подвинуть склад"],
 [3,"Банк огурцов: диск сервера забит на 100%.","Найти и почистить старые логи","Стереть всё","Купить банку побольше"]];
 function draw(key,list,ok){s[key]=s[key]||[];let free=list.map((q,i)=>i).filter(i=>ok(list[i])&&!s[key].includes(i));if(!free.length){const all=list.map((q,i)=>i).filter(i=>ok(list[i]));s[key]=s[key].filter(i=>!all.includes(i));free=all}const i=R(free);s[key].push(i);return list[i]}
-function work(){if(tired(25))return;const j=draw("jobs",jobs,j=>j[0]<=s.lvl),pay=300+j[0]*500+(s.tool?200:0);
+function work(){if(tired(25))return;const j=draw("jobs",jobs,j=>j[0]<=s.lvl),pay=150+j[0]*180+(s.tool?80:0);
  show(j[1],[[j[2],1],[j[3],0],[j[4],0]].sort(()=>Math.random()-.5).map(([n,ok])=>[n,()=>{s.en-=25;if(ok){s.money+=pay;event("Заработало! +"+pay+"₽. ")}else show("Стало хуже. Денег не дали. Клиент звонит маме.")}]))}
 const quiz=[["Что такое RAM?","Оперативная память","Баран","Роутер"],["Что делает ping?","Проверяет связь","Играет в теннис","Чистит диск"],["Где кнопка BIOS?","Зависит от ноута, часто F2","Под столом","В Пятёрочке"],["DNS нужен, чтобы...","Находить IP по имени","Охлаждать процессор","Майнить"],
 ["Что такое SSD?","Накопитель без движущихся частей","Вид пельменей","Антивирус"],["Комп не включается. Первым делом?","Проверить питание","Купить новый","Позвать батюшку"],["Ctrl+Z это...","Отменить действие","Выключить интернет","Удалить шефа"],["Витая пара это...","Сетевой кабель","Танцоры из ДК","Два провода от чайника"],["Что чистят от пыли первым при перегреве?","Кулер и радиатор","Ярлыки","Корзину"],["Адрес 127.0.0.1 это...","Твой же компьютер","Сервер Пентагона","Роутер соседа"],["Что делает команда ipconfig?","Показывает настройки сети","Настраивает айфон","Форматирует диск"],["Бэкап нужен...","До того, как всё сломалось","После","Только трусам"],["Что не хранит данные без питания?","Оперативка","Флешка","SSD"],["GPU это...","Графический процессор","Главный пульт управления","Государственный паспорт утюга"],["Синий экран смерти показывает...","Код ошибки","Гороскоп","Баланс карты"],["Порт HTTPS?","443","228","1337"],["Что раздаёт адреса в сети?","DHCP","Почтальон","BIOS"],["Что такое драйвер?","Программа для работы устройства","Водитель 324-го","Отвёртка"],["Файл .exe это...","Программа","Фотография","Песня"],["Ctrl+Shift+Esc открывает...","Диспетчер задач","Портал","Калькулятор"],["Что такое фишинг?","Обман ради паролей","Рыбалка на Бельском","Чистка клавиатуры"],["1 байт это...","8 бит","10 бит","Один укус"],["Что делает блок питания?","Даёт ток комплектующим","Кормит админа","Хранит файлы"],["Безопасный режим нужен для...","Запуска с минимумом драйверов","Игры без мата","Скрытия от мамы"]];
 const good=["«Садись, пять». +1 📚","«Неужели кто-то читал методичку». +1 📚","Препод прослезился и поставил пять. +1 📚","Староста записала тебя в гении. +1 📚"],
 fail=["Препод вздохнул так, что открылось окно.","«Придёшь на пересдачу. С тортом».","Задняя парта аплодирует. Зря.","Проектор выключился от стыда."],
 intro=["Пара. Препод пьёт чай из кружки «Лучший дед»","Первая пара. Половина группы спит","Препод пишет мелом, потому что комп сломан","Препод: «Телефоны убрали. Все. И ты, в капюшоне»"];
-function study(){if(tired(20))return;const up=s.lvl<3&&s.xp>=(s.lvl+1)*3,cost=(s.lvl+1)*600;
+function study(){if(tired(20))return;const up=s.lvl<ranks.length-1&&s.xp>=(s.lvl+1)*4,cost=(s.lvl+1)*1200;
  if(up)return show("Зачёт на звание «"+ranks[s.lvl+1]+"». Взнос на шторы: "+cost+"₽.",[["Сдать",()=>{s.money-=cost;s.lvl++;s.xp=0;show("Повышение! Теперь ты "+ranks[s.lvl]+". Свитер стал на размер солиднее.")},s.money<cost],["Потом",close]]);
  const q=draw("asked",quiz,()=>true);
  show(R(intro)+".\n\n"+q[0],[1,2,3].sort(()=>Math.random()-.5).map(i=>[q[i],()=>{s.en-=20;if(i==1){s.xp++;show(R(good))}else show(R(fail))}]))}
-function sleep(){s.day++;s.en=100;if(s.farm)s.money+=200;show("Ты поспал на матрасе у системника. День "+s.day+"."+(s.farm?" Сервер намайнил 200₽ (не спрашивай как).":""))}
+function sleep(){s.day++;s.en=100;if(s.farm)s.money+=80;show("Ты поспал на матрасе у системника. День "+s.day+"."+(s.farm?" Сервер намайнил 80₽ (не спрашивай как).":""))}
 const rants=["«Ну и куда я стреляю?! Куда?!»","«Опять рикошет. Конечно. Чудесная игра.»","«Команда уехала в кусты. Вся. Пятнадцать минут позора.»","«Арта. Ну разумеется арта. Я и не жил толком.»","«Всё, последний бой.» (это 14-й последний бой)"];
 const tv=$("tv").getContext("2d");
 function tank(a,b,c,dir){box(tv,"#111",a-13,b-1,26,10);for(let i=0;i<4;i++)box(tv,"#888",a-11+i*6,b+4,4,4);box(tv,c,a-11,b-5,22,8);box(tv,c,a-6,b-11,12,7);box(tv,c,dir>0?a+6:a-20,b-9,14,3)}
@@ -121,9 +131,9 @@ function tanks(n=0,hit=0){if(n==5){const win=hit>=3;if(win)s.money+=100;return s
  show("Выстрел "+(n+1)+"/5. Снаряд падает на жёлтую метку: стреляй заранее, чтобы враг успел туда доехать.",[["🔥 ОГОНЬ",()=>{if(!shot)shot=44}],["Выйти из боя",leave]]);$("tv").hidden=false;
  timer=setInterval(()=>{if(done){if(++done>10){clearInterval(timer);show(ok?R(["Пробил! Ты: «ВСЕГО 12 УРОНА?!»","В борт! Ты: «А чё он не взорвался?»"]):R(["Мимо. Ты: «Да он в домике стоял!»","Мимо. Ты: «Это пинг!»","Мимо. Ты: «Мышка сама дёрнулась»."]),[["Дальше",()=>tanks(n+1,hit+ok)],["Выйти",leave]]);$("tv").hidden=false}else field(e,0,ok?e:120);return}
   e+=d*3;if(e>160||e<80)d=-d;if(shot){shot+=7;if(shot>=120){ok=Math.abs(e-120)<16;done=1}}field(e,done?0:shot,0);box(tv,"#ffd23f",114,88,12,3);box(tv,"#ffd23f",119,83,3,12)},60)}
-const events=["Клиент дал банку огурцов.","Клиент считает тебя хакером.","«А телевизор посмотришь?»","Кот клиента сел на клавиатуру и всё сделал за тебя.","Хозяин налил борща: +15⚡","Нашёл в системнике заначку: +100₽","Из корпуса вылетел таракан. Вы оба в шоке."];
-function event(t){const e=R(events);if(e.includes("+15"))s.en=Math.min(100,s.en+15);if(e.includes("+100"))s.money+=100;show(t+e)}
-function home(){show(R(["Дом. Пахнет термопастой.","Дом. Кот спит на роутере, интернет стал теплее.","Дом. Мама: «Ты же программист, почини пульт».","Дом. Гирлянда мигает азбукой Морзе."]),[["Поспать",sleep],["Стрим Борисыча",stream],["Катать в танки",()=>tanks()],[s.farm?"🖥 Сервер в кладовке гудит (+200₽ за ночь)":"Собрать сервер в кладовке, 2000₽",()=>{s.money-=2000;s.farm=1;show("Собрал. Свет в доме моргнул, мама орёт.")},s.farm||s.money<2000],["🏆 Трофеи",()=>show([["Первая тыща",s.money>=1000],["Свитерный сисадмин",s.lvl>0],["Бог серверной",s.lvl==3],["Не один в этом мире",s.girls.length>0],["Гарем админа",s.girls.length>=5],["Все флешки",(s.usb||[]).length==6]].map(([n,o])=>(o?"✅ ":"🔒 ")+n).join("\n"))],["Начать игру заново",()=>show("Стереть весь прогресс?",[["Да, стереть",()=>{s={...base,girls:[]};go(0);close()}],["Нет",home]])],["Выйти",close]])}
+const events=["Клиент дал банку огурцов.","Клиент считает тебя хакером.","«А телевизор посмотришь?»","Кот клиента сел на клавиатуру и всё сделал за тебя.","Хозяин налил борща: +15⚡","Нашёл в системнике заначку: +50₽","Из корпуса вылетел таракан. Вы оба в шоке."];
+function event(t){const e=R(events);if(e.includes("+15"))s.en=Math.min(100,s.en+15);if(e.includes("+50"))s.money+=50;show(t+e)}
+function home(){show(R(["Дом. Пахнет термопастой.","Дом. Кот спит на роутере, интернет стал теплее.","Дом. Мама: «Ты же программист, почини пульт».","Дом. Гирлянда мигает азбукой Морзе."]),[["Поспать",sleep],["Стрим Борисыча",stream],["Катать в танки",()=>tanks()],[s.farm?"🖥 Сервер в кладовке гудит (+80₽ за ночь)":"Собрать сервер в кладовке, 3000₽",()=>{s.money-=3000;s.farm=1;show("Собрал. Свет в доме моргнул, мама орёт.")},s.farm||s.money<3000],["🏆 Трофеи",()=>show(trophies())],["Начать игру заново",()=>show("Стереть весь прогресс?",[["Да, стереть",()=>{s={...base,girls:[]};go(0);close()}],["Нет",home]])],["Выйти",close]])}
 const talk=[["«Ты кто по жизни?»","Сисадмин. Чиню то, что ты сломала","Ну типа человек","Я по крипте"],["«У меня ноут пищит при включении».","Считай писки, это подсказка","Ну выключи","Пищи в ответ"],["«Пойдём куда-нибудь?»","В серверную, там тепло","Можно","Мне на 324-й, я всё"]];
 const who=["Кира","Ника","Мира","Алиса","Вика","Соня","Яна","Лиза"];
 function girl(){if(tired(15))return;const free=who.filter(n=>!s.girls.includes(n));if(!free.length)return show("Ты знаком уже со всеми. Китай-город кончился.");const n=R(free);let score=0;
@@ -146,25 +156,24 @@ const npc={"Батя":[["сын, телек опять без звука","На�
 function chats(){screen("Телеграм");s.love=s.love||{};for(const n of [...Object.keys(npc),...s.girls])el("scr","button",(npc[n]?"👤 ":"🖤 ")+n+(npc[n]?"":"  ❤"+(s.love[n]||0)),"row",()=>talkTo(n));
  if(!s.girls.length)el("scr","div","Альтушек в контактах пока нет. Езжай в Москву.","m");el("ctl","button","← Назад","",phone)}
 function talkTo(n){screen(n);s.log=s.log||{};const log=s.log[n]=s.log[n]||[],girl=!npc[n],love=s.love[n]||0;
- s.pend=s.pend||{};let m=s.pend[n];if(!m){m=s.pend[n]=girl?draw("chat",msgs,()=>true):draw("c"+n,npc[n],()=>true);log.push([m[0],0])}s.log[n]=log.slice(-12);
+ s.pend=s.pend||{};let m=s.pend[n];if(!m){m=s.pend[n]=girl?draw("chat"+type(n),dm[type(n)],()=>true):draw("c"+n,npc[n],()=>true);log.push([m[0],0])}s.log[n]=log.slice(-12);
  for(const [t,me] of s.log[n])el("scr","div",t,me?"m me":"m");
- const answers=girl?[1,2,3].map(k=>[m[k],R(k==1?["ахахах обожаю","ты лучший админ","🖤🖤🖤"]:k==2?["мм","ок","ясн"]:["фу","ты щас серьёзно?"]),k==1?2:k==2?1:-1]):[[m[1],m[2],0],[m[3],m[4],0]];
- for(const [t,re,d] of answers.sort(()=>Math.random()-.5))el("ctl","button",t,"",()=>{s.love[n]=Math.max(0,love+d);s.log[n].push([t,1],[re,0]);delete s.pend[n];talkTo(n)});
- if(girl)el("ctl","button","Гулять на Бельское, 300₽ (нужно ❤10)","",()=>{s.money-=300;s.en=100;s.love[n]+=3;s.log[n].push(["Мы гуляли у озера. Утка одобрила 🦆",0]);talkTo(n)},love<10||s.money<300);
+ const answers=girl?[1,2,3].map(k=>[m[k],R(k==1?["ахахах обожаю","ты лучший админ","🖤🖤🖤"]:k==2?["мм","ок","ясн"]:["фу","ты щас серьёзно?"]),k==1?1:k==2?0:-2]):[[m[1],m[2],0],[m[3],m[4],0]];
+ for(const [t,re,d] of answers.sort(()=>Math.random()-.5))el("ctl","button",t,"",()=>{s.love[n]=Math.max(0,love+(d>0&&!day("love"+n,3)?0:d));s.log[n].push([t,1],[re,0]);delete s.pend[n];talkTo(n)});
+ if(girl)el("ctl","button","Гулять на Бельское, 600₽ (нужно ❤10)","",()=>{s.money-=600;s.en=Math.min(100,s.en+50);s.love[n]+=2;s.log[n].push(["Мы гуляли у озера. Утка одобрила 🦆",0]);talkTo(n)},love<10||s.money<600);
  el("ctl","button","← Чаты","",chats);$("scr").scrollTop=1e5;hud()}
-const trophies=()=>[["Первая тыща",s.money>=1000],["Свитерный сисадмин",s.lvl>0],["Бог серверной",s.lvl==3],["Не один в этом мире",s.girls.length>0],["Гарем админа",s.girls.length>=5],["Все флешки",(s.usb||[]).length==6]].map(([n,o])=>(o?"✅ ":"🔒 ")+n).join("\n");
 function go(c){s.city=c;p={x:maps[c].start[0],y:maps[c].start[1]};hud()}
-function ride(c){if(s.money<150)return show("Проезд 150₽. Водитель смотрит с осуждением.");s.money-=150;go(c);show(c?"324-й. Два часа в пробке, дед рассказывал про карбюратор. Ты в Москве.":"Ты вернулся в Бронницы. Воздух родной.")}
+function ride(c){if(s.money<200)return show("Проезд 200₽ в одну сторону. Водитель смотрит с осуждением.");s.money-=200;go(c);show(c?"324-й. Два часа в пробке, дед рассказывал про карбюратор. Ты в Москве.":"Ты вернулся в Бронницы. Воздух родной.")}
 const gig=(cost,gain,money,t)=>{if(tired(cost))return;s.en=Math.min(100,s.en-cost+gain);s.money+=money;show(t)};
 const acts={home,work,study,girl,
 alibi:()=>enter(2),exit:()=>enter(0,640,184),stepa:()=>buddy("Стёпа"),yarik:()=>buddy("Ярик"),
-pc:()=>show("Игровой комп. Клавиатура слегка липкая.",[["Катка в танки",()=>tanks()],["Обслужить как на практике (+150₽, −20⚡)",()=>gig(20,0,150,R(["Продул пыль. Из кулера вылетел фантик.","Обновил драйвера. Стёпа аплодирует стоя.","Нашёл под клавиатурой половину доширака."])),s.en<20],["Встать",close]]),
-market:()=>show("Рынок. Пахнет мандаринами.",[["Чебурек 120₽ (+25⚡)",()=>{s.money-=120;s.en=Math.min(100,s.en+25);acts.market()},s.money<120],["Подработать грузчиком (+200₽, −30⚡)",()=>gig(30,0,200,"Ты таскал ёлки. Ты теперь в иголках."),s.en<30],["Уйти",close]]),
-garage:()=>show("Гаражи. Дядя Толя чинит «Ниву» с 2009 года.",[["Помочь с магнитолой (+350₽, −35⚡)",()=>gig(35,0,350,"Заиграл шансон. Дядя Толя плачет и платит."),s.en<35],["Уйти",close]]),
-dk:()=>show("ДК. Репетиция местной группы «Синий Экран».",[["Настроить им звук (+250₽, −25⚡)",()=>gig(25,0,250,"Вместо свиста пошла музыка. Группа в шоке и распадается."),s.en<25],["Уйти",close]]),
-radio:()=>show("Радиорынок. Тут есть всё, кроме гарантии.",[[s.tool?"Обжимка уже твоя":"Обжимка 800₽ (заказы +200₽)",()=>{s.money-=800;s.tool=1;show("Щёлк-щёлк. Ты опасен.")},s.tool||s.money<800],["Уйти",close]]),
+pc:()=>show("Игровой комп. Клавиатура слегка липкая.",[["Катка в танки",()=>tanks()],["Обслужить как на практике (+80₽, −20⚡)",()=>gig(20,0,80,R(["Продул пыль. Из кулера вылетел фантик.","Обновил драйвера. Стёпа аплодирует стоя.","Нашёл под клавиатурой половину доширака."])),s.en<20],["Встать",close]]),
+market:()=>show("Рынок. Пахнет мандаринами.",[["Чебурек 120₽ (+25⚡)",()=>{s.money-=120;s.en=Math.min(100,s.en+25);acts.market()},s.money<120],["Подработать грузчиком (+120₽, −30⚡)",()=>gig(30,0,120,"Ты таскал ёлки. Ты теперь в иголках."),s.en<30],["Уйти",close]]),
+garage:()=>show("Гаражи. Дядя Толя чинит «Ниву» с 2009 года.",[["Помочь с магнитолой (+200₽, −35⚡)",()=>gig(35,0,200,"Заиграл шансон. Дядя Толя плачет и платит."),s.en<35],["Уйти",close]]),
+dk:()=>show("ДК. Репетиция местной группы «Синий Экран».",[["Настроить им звук (+150₽, −25⚡)",()=>gig(25,0,150,"Вместо свиста пошла музыка. Группа в шоке и распадается."),s.en<25],["Уйти",close]]),
+radio:()=>show("Радиорынок. Тут есть всё, кроме гарантии.",[[s.tool?"Обжимка уже твоя":"Обжимка 800₽ (заказы +80₽)",()=>{s.money-=800;s.tool=1;show("Щёлк-щёлк. Ты опасен.")},s.tool||s.money<800],["Уйти",close]]),
 coffee:()=>show("Кофейня. Бариста с тоннелями в ушах.",[["Раф 250₽ (+50⚡)",()=>{s.money-=250;s.en=Math.min(100,s.en+50);show("На стакане написано «Эникей».")},s.money<250],["Уйти",close]]),bus:()=>ride(1),
-back:()=>{if(s.money<150){s.money=150}ride(0)},
+back:()=>{if(s.money<200){go(0);return show("Денег нет. Ты поехал зайцем под сиденьем 324-го. Обратный билет тоже стоит 200₽, запомни.")}ride(0)},
 church:()=>show("Собор Архангела Михаила. Тихо и красиво. Даже телефон перестал вибрировать."),
 lake:()=>show("Бельское озеро. Утка смотрит на тебя как на джуна.",[["Посидеть (+10⚡, раз в день)",()=>{s.lake=s.day;s.en=Math.min(100,s.en+10);close()},s.lake==s.day],["Уйти",close]]),
 metro:()=>show("У метро дед продаёт переходники VGA. Взгляд профессионала."),
@@ -177,10 +186,10 @@ const bg=[],folk=[[[300,358,"#c0392b",["С наступающим!","Почин�
 folk.push([]);folk.forEach(f=>f.forEach((n,i)=>n[4]=i*2));
 const usb=[[0,660,195],[0,110,560],[0,500,780],[1,120,180],[1,620,560],[1,240,760]];
 function flash(cx,t){usb.forEach(([m,a,b],i)=>{if(m!=s.city||(s.usb||[]).includes(i))return;const y=b+Math.sin(t/250)*3;box(x,"#14101c",a-6,y-10,12,20);box(x,"#3ce0ff",a-4,y-3,8,11);box(x,"#ddd",a-3,y-8,6,5);
- if(!open&&Math.hypot(p.x-a,p.y-b)<20){s.usb=[...(s.usb||[]),i];s.money+=250;show("Нашёл чью-то флешку ("+s.usb.length+"/6). Внутри "+["реферат про ежей","1000 фото кота","пароль qwerty","папка «НЕ ОТКРЫВАТЬ»","сборник шансона","курсовая твоего препода"][i]+". +250₽ за находку.");hud()}})}
+ if(!open&&Math.hypot(p.x-a,p.y-b)<20){s.usb=[...(s.usb||[]),i];s.money+=150;show("Нашёл чью-то флешку ("+s.usb.length+"/6). Внутри "+["реферат про ежей","1000 фото кота","пароль qwerty","папка «НЕ ОТКРЫВАТЬ»","сборник шансона","курсовая твоего препода"][i]+". +150₽ за находку.");hud()}})}
 function club(t){pcs.forEach(([a,b],i)=>{const c=["#3ce0ff","#ff4fa3","#7dff8a","#ffd23f"][(i+(t/700|0))%4];
  box(x,"#14101c",a,b,44,30);box(x,c,a+3,b+3,38,22);box(x,"#0006",a+6,b+7+(t/120+i*5)%14,32,2);box(x,"#444",a+18,b+30,8,5);box(x,"#8a5a34",a-4,b+35,52,9);box(x,c,a+8,b+37,28,3);box(x,"#fff",a+38,b+36,5,6);box(x,"#2b2b3a",a+10,b+48,24,14)});
- man(109,180,"#27ae60",t,false);man(237,310,"#c0392b",t,false);x.font="bold 12px system-ui";x.textAlign="center";x.fillStyle="#fff";x.fillText("Стёпа",109,206);x.fillText("Ярик",237,336)}
+ man(109,180,"#27ae60",t,false);man(237,310,"#c0392b",t,false);x.font="bold 12px system-ui";x.textAlign="center";x.fillStyle="#fff";x.fillText("Стёпа",109,206);x.fillText("Ярик",237,336);man(317,205,"#d35400",t,false);x.fillStyle="#fff";x.textAlign="center";x.fillText("Дудко",317,231)}
 function paint(m){const o=document.createElement("canvas");o.width=720;o.height=900;const g=o.getContext("2d");
  if(m==maps[2]){for(let j=0;j<420;j+=20)for(let i=0;i<360;i+=20){box(g,(i+j)%40?"#2a2140":"#241c38",i,j,20,20);box(g,"#ffffff08",i+2,j+2,16,2)}
   box(g,"#3d1f5c",0,0,360,80);for(let i=0;i<360;i+=24)box(g,"#0003",i,0,2,80);box(g,"#ff4fa3",0,78,360,4);box(g,"#14101c",105,18,150,42);box(g,"#3ce0ff",108,21,144,36);box(g,"#14101c",111,24,138,30);
@@ -193,7 +202,7 @@ function paint(m){const o=document.createElement("canvas");o.width=720;o.height=
  for(let i=0;i<60;i++){const a=rnd(i,3)*690|0,b=rnd(i,7)*860|0;
   if([...m.roads,...m.places,m.water||[0,0,0,0]].some(q=>a+30>q[0]-8&&a<q[0]+q[2]+8&&b+40>q[1]-8&&b<q[1]+q[3]+8))continue;
   box(g,"#3b2417",a+10,b+22,8,18);for(const [u,w,h] of [[6,0,16],[0,8,28],[3,18,22]]){box(g,"#10241a",a+u-2,b+w-2,w==8?32:h+4,12);box(g,"#2f7a45",a+u,b+w,h,8);box(g,"#e9f1fa",a+u,b+w,h/2,3)}}
- for(const [a,b,w,h,n,c] of m.places){box(g,"#14101c",a-3,b-3,w+6,h+6);tiles(a,b,w,h,[c],10);
+ for(const [a,b,w,h,n,c] of m.places){box(g,"#1018304d",a+8,b+h,w+6,14);box(g,"#1018304d",a+w,b+8,12,h);box(g,"#14101c",a-3,b-3,w+6,h+6);tiles(a,b,w,h,[c],10);
   for(let j=b+8;j<b+h;j+=8){box(g,"#0003",a,j,w,1);for(let i=a+(j%16?4:12);i<a+w;i+=16)box(g,"#0003",i,j-7,1,7)}
   box(g,"#14101c",a-8,b-10,w+16,14);box(g,"#f4f8ff",a-6,b-10,w+12,7);box(g,"#8a3b32",a-6,b-3,w+12,5);
   for(let i=a+8;i<a+w-16;i+=28){box(g,"#14101c",i,b+10,16,16);box(g,"#ffd76a",i+2,b+12,12,12);box(g,"#14101c",i+7,b+12,2,12)}
@@ -242,6 +251,8 @@ function frame(t){const m=maps[s.city];
  for(const n of folk[s.city]){const a=n[0]+Math.sin(t/2500+n[4])*90;(n[2]=="#e67e22"?cat:man)(a,n[1],n[2],t,true);
   if(Math.hypot(p.x-a,p.y-n[1])<70){const txt=n[3][(t/4000|0)%n[3].length];x.font="11px system-ui";const w=x.measureText(txt).width+10,bx=Math.max(cx+w/2,Math.min(cx+360-w/2,a));box(x,"#111",bx-w/2-2,n[1]-46,w+4,22);box(x,"#fff",bx-w/2,n[1]-44,w,18);x.fillStyle="#111";x.textAlign="center";x.fillText(txt,bx,n[1]-31)}}
  flash(cx,t);
+ drawA(t);
+ trail(t);
  man(p.x,p.y,"#7c6cff",t,Math.hypot(v.x,v.y)>0||Object.values(keys).some(Boolean));
  x.restore();
  if(!inside)for(let i=0;i<45;i++)box(x,"#ffffffcc",(i*83+Math.sin(t/900+i)*14+360)%360,(i*59+t/(25+i%4*8))%H,i%5?2:3,i%5?2:3);
@@ -257,5 +268,98 @@ c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag
 c.onpointerup=c.onpointercancel=()=>{drag=null;v={x:0,y:0}};
 onkeydown=e=>{keys[e.code]=1;if(e.code.startsWith("Arrow"))e.preventDefault();if(e.code=="KeyE")$("act").click()};
 onkeyup=e=>{keys[e.code]=0};onblur=()=>keys={};
+// ===== обнова =====
+ranks.push("Админ всея Бронниц","Цифровой царь");
+const day=(k,max)=>{s.lim=s.lim||{};const id=k+s.day;if((s.lim[id]||0)>=max)return false;s.lim[id]=(s.lim[id]||0)+1;return true};
+// звук
+let ac,mute=false,note=0;
+function tone(f,d=.1,type="square",vol=.03){if(mute||!ac||!f)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+// Jingle Bells: E=659 G=784 C=523 D=587 F=698
+const tune="EEE-EEE-EGCDE---FFFFFEEEEDDED-G-EEE-EEE-EGCDE---FFFFFEEEGGFDC---",hz={C:523,D:587,E:659,F:698,G:784};
+onpointerdown=()=>{const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return;if(!ac){ac=new A();setInterval(()=>{if(!document.hidden)tone(hz[tune[note++%tune.length]],.22)},210)}ac.resume()};
+$("snd").onclick=()=>{mute=!mute;$("snd").textContent=mute?"🔇":"🔊"};
+function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").hidden=true,3500)}
+// ачивки: получил = навсегда
+const ach=[["Первая тыща",()=>s.money>=1000],["Десять кусков",()=>s.money>=10000],["Свитерный сисадмин",()=>s.lvl>0],["Бог серверной",()=>s.lvl>=3],["Цифровой царь",()=>s.lvl>=5],["Не один в этом мире",()=>s.girls.length>0],["Гарем админа",()=>s.girls.length>=5],["Коллекционер дере",()=>new Set(s.girls.map(type)).size>=5],["Любовь до гроба",()=>Object.values(s.love||{}).some(v=>v>=10)],["Все флешки",()=>(s.usb||[]).length==6],["Танковый ас",()=>s.wins>=5],["Лудоман",()=>s.spins>=20],["Расчесал судьбу",()=>s.comb],["Неделя выжил",()=>s.day>=7],["Мечта сбылась",()=>s.pc]];
+const trophies=()=>ach.map(([n])=>((s.ach||[]).includes(n)?"✅ ":"🔒 ")+n).join("\n");
+const hud0=hud;let last=s.money;
+hud=function(){s.ach=s.ach||[];for(const [n,ok] of ach)if(!s.ach.includes(n)&&ok()){s.ach.push(n);toast("🏆 "+n)}if(s.money>last){tone(988,.08);tone(1319,.25)}last=s.money;hud0()};
+// дере
+const kinds=["цундере","яндере","дандере","кудере","дередере"];
+function type(n){return who.indexOf(n)%5}
+const dm=[
+[["Не подумай, что я тебя ждала!","Конечно, ты просто тут стояла час","Ладно","Ждала-ждала"],["Я тебе печенье испекла. Случайно.","Лучшая случайность в жизни","Спасибо","Оно горелое"],["Чего уставился, б-бака?","Проверяю, не завис ли я","Извини","Сама бака"]],
+[["Кто тебе писал в 14:03?","Банк. Вот скрин","Никто","Не твоё дело"],["Я выучила твоё расписание","Тогда напомни мне про пару","Эм, ок","Блокирую"],["Если уйдёшь, я удалю твой System32","Я останусь, и бэкап тоже","Шутишь?","Удаляй"]],
+[["...п-привет","Привет. Не спеши, я подожду","Чё?","ГРОМЧЕ!"],["...я нарисовала кота","Покажи, повешу над роутером","Норм","А собаку можешь?"],["...тут шумно","Пошли в тихую серверную","Ну да","Давай на концерт!"]],
+[["Твои доводы неубедительны.","Согласен. Приведу логи","Ну и ладно","Зато я милый!!!"],["Эмоции переоценены.","Как и принтеры","Наверное","АХАХА обнимашки"],["У тебя 3 минуты.","Уложусь в две и чай налью","Мало","Дай 40"]],
+[["ПРИВЕТИК!!! Обнимемся?","Только если крепко","Потом","Нет."],["Я так соскучилась!","Я тоже, даже пинг вырос","Ага","Кто ты?"],["Смотри, какая снежинка!","Красивая. Как ты","Вода","Растает"]]];
+girl=function(){if(tired(20))return;const free=who.filter(n=>!s.girls.includes(n));if(!free.length)return show("Ты знаком уже со всеми. Китай-город кончился.");if(!day("meet",3))return show("Три подката за день. Китай-город тебя запомнил. Приходи завтра.");
+ const n=R(free),k=type(n),rounds=[...dm[k].sort(()=>Math.random()-.5).slice(0,3),R(talk)].sort(()=>Math.random()-.5);let sc=0;s.en-=20;
+ const step=i=>{if(i==4){if(sc>=3-(s.lvl>2?.5:0)){s.girls.push(n);return show(n+" ("+kinds[k]+") дала телеграм! 🖤")}return show(n+": «"+["Больно надо!","Я тебя запомню...","...пока","Отказ.","Давай останемся друзьями!"][k]+"»")}
+ const q=rounds[i];show(n+" · "+kinds[k]+" · "+(i+1)+"/4\n«"+q[0]+"»",[...[1,2,3].map(a=>[q[a],()=>{sc+=a==1?1:a==2?.25:-1;step(i+1)}]),["Ляпнуть дичь (50/50)",()=>{sc+=Math.random()<.5?1.5:-1.5;step(i+1)}]].sort(()=>Math.random()-.5))};step(0)};
+acts.girl=girl;
+// Мистер А, еда, мечта
+function mrA(){show("Мистер А: «РАСЧЁСОЧКУ?! Свежая! Почти не пользованная!»\n\nРасчёска вся в... лучше не уточнять. 💩",[["Расчесаться (ачивка, −30⚡)",()=>{s.comb=1;s.en=Math.max(0,s.en-30);show("Ты расчесался. Прохожие переходят дорогу. Мистер А плачет от счастья.")}],["Вежливо отказаться",()=>show("Мистер А: «Ну и ходи ЛОХМАТЫЙ!»")],["Бежать",close]])}
+const sleep0=sleep;sleep=function(){const eat=Math.min(s.money,150);s.money-=eat;sleep0();$("text").textContent+="\nНа еду ушло "+eat+"₽."};
+const radio0=acts.radio;acts.radio=()=>{radio0();if(!s.pc){const b=document.createElement("button");b.textContent="МЕЧТА: игровой ПК, 30000₽";b.disabled=s.money<30000;b.onclick=()=>{s.money-=30000;s.pc=1;show("Ты купил ПК мечты. Танки всё равно лагают. ФИНАЛ! (играть можно дальше)")};$("btns").append(b)}};
+// танчики: двигайся и стреляй
+tanks=function(){let me=90,en=90,d=2,hp=3,eh=4,sh=[],cd=0,art=null,t=0;
+ show("",[["◀",()=>me=Math.max(14,me-20)],["🔥",()=>{if(cd<=0){sh.push([me,112,-7]);cd=10;tone(110,.2,"sawtooth",.08)}}],["▶",()=>me=Math.min(166,me+20)],["Выйти",leave]]);
+ $("tv").hidden=false;$("tv").height=140;$("btns").style.display="flex";
+ const car=(x_,y,c,dir)=>{box(tv,"#111",x_-13,y-9,6,20);box(tv,"#111",x_+7,y-9,6,20);box(tv,c,x_-8,y-8,16,17);box(tv,"#222",x_-2,dir<0?y-17:y,4,17)};
+ timer=setInterval(()=>{t++;cd--;en+=d*(eh<3?2:1);if(en>164||en<16)d=-d;if(t%(eh<3?14:22)==0){sh.push([en,30,5]);tone(80,.2,"sawtooth",.06)}if(t%55==0)art=[me,16];
+  for(const q of sh){q[1]+=q[2];if(q[2]<0&&q[1]<28&&Math.abs(q[0]-en)<14){eh--;q[3]=1;tone(60,.3,"sawtooth",.1)}else if(q[2]>0&&q[1]>112&&q[1]<130&&Math.abs(q[0]-me)<13){hp--;q[3]=1}}
+  sh=sh.filter(q=>!q[3]&&q[1]>0&&q[1]<140);if(art&&--art[1]<=0){if(Math.abs(me-art[0])<18)hp--;art=null}
+  box(tv,"#e9f1fa",0,0,180,140);for(let i=0;i<9;i++)box(tv,"#b9cbe0",i*47%180,45+i*31%60,9,4);
+  if(art){box(tv,art[1]%4<2?"#ff2d55":"#ff9bb0",art[0]-16,108,32,24)}car(en,20,"#a8433d",1);car(me,120,"#5b7f3a",-1);for(const q of sh)box(tv,"#ffb000",q[0]-2,q[1],5,7);
+  $("text").textContent="Ты ❤"+Math.max(0,hp)+"  Враг ❤"+Math.max(0,eh)+"\nКрасный квадрат = арта, уезжай!";
+  if(hp<=0||eh<=0){clearInterval(timer);const win=eh<=0;let pay=0;if(win){s.wins=(s.wins||0)+1;if(day("tank",3)){pay=60;s.money+=pay}}show((win?"Победа! +"+pay+"₽. Ты: «Наконец-то игра не сломана»":"Слили. Ты: «АРТА! ПИНГ! КОМАНДА РАКИ!»"),[["Ещё катку",()=>tanks()],["Выйти",leave]])}},80)};
+// Дудко
+maps[2].places.unshift([300,185,34,34,"Дудко","#d35400","dudko"]);acts.dudko=()=>buddy("Дудко");
+bud["Дудко"]=[["Я поставил чайник на системник","Гениально. Экономия","Я знал, что ты оценишь","Убери!","Поздно, он уже майнит чай"],["Админ, у меня мышь не дышит","Дай реанимирую","Только без рта в рот","Это мышь","Для меня она была больше"],["Я вчера прошёл игру","Какую?","Установщик. Сложный был","Молодец","Спасибо, бать"]];
+// казино (только игровые деньги)
+function slots(msg,last){screen("🎰 Слоты");const S=["🍒","💾","🖱","🐈","🥫"];
+ el("scr","div","Ставка 100₽ · баланс "+s.money+"₽","m");
+ const box_=el("scr","div","","reels"),cells=(last||["🍒","💾","🐈"]).map(t=>{const c=document.createElement("span");c.textContent=t;box_.append(c);return c});
+ el("scr","div",msg||"Жми крутить!","m");
+ el("scr","div","Честные шансы: три одинаковых 4% = 1000₽. Пара 48% = 120₽. Остальное мимо. В долгую казино чуть в плюсе.","m");
+ el("ctl","button","🎲 КРУТИТЬ за 100₽","",()=>{s.money-=100;s.spins=(s.spins||0)+1;
+  const r=[0,1,2].map(()=>R(S)),u=new Set(r).size,w=u==1?1000:u==2?120:0;s.money+=w;hud();
+  $("ctl").textContent="";cells.forEach(c=>c.className="go");let f=0;
+  timer=setInterval(()=>{f++;tone(200+f%5*60,.04);cells.forEach((c,i)=>{if(f<12+i*8)c.textContent=S[(f+i*2)%5];else{c.textContent=r[i];c.className=""}});
+   if(f>=28){clearInterval(timer);slots(w==1000?"💥 ДЖЕКПОТ! +1000₽":w?"Пара! +120₽":"Мимо. Бывает.",r)}},80)},s.money<100);
+ el("ctl","button","← Назад","",phone)}
+function cases(msg){screen("📦 Кейс-баттл");el("scr","div",msg||"Ты против бота, по кейсу за 200₽. Чей дроп дороже, тот забирает 360₽.","m").style.whiteSpace="pre-line";el("ctl","button","Открыть за 200₽","",()=>{s.money-=200;s.spins=(s.spins||0)+1;const drop=()=>R([["Ржавая отвёртка",5],["Термопаста",40],["Мышь без колёсика",70],["Механическая клава",300],["RTX из золота",5000]].flatMap((q,i)=>Array(6-i).fill(q))),a=drop(),b=drop(),w=a[1]>b[1]?360:a[1]==b[1]?200:0;s.money+=w;cases("Ты: "+a[0]+"\nБот: "+b[0]+"\n"+(w==360?"Забрал 360₽!":w?"Ничья, возврат.":"Бот забрал всё."))},s.money<200);el("ctl","button","← Назад","",phone)}
+const phone0=phone;phone=function(){phone0();el("apps","button","🎰 Казино","",()=>slots());el("apps","button","📦 Кейс-баттл","",()=>cases());el("scr","button","🔔 «Подпиши контракт на СВО, стань героем!»","m",()=>toast("Уведомление смахнуто."))};
+$("phone").onclick=phone;
+setInterval(()=>{if(!open&&Math.random()<.5)toast("📱 Подпиши контракт на СВО, стань героем!")},60000);
+// Мистер А стоит у ДК и пристаёт
+let nearA=false;const A=[222,575];
+function drawA(t){if(s.city)return;const a=A[0]+Math.sin(t/300)*4;man(a,A[1],"#8a8f3a",t,true);box(x,"#d8d8d8",a+10,A[1]-8,18,5);for(let i=0;i<5;i++)box(x,"#d8d8d8",a+11+i*4,A[1]-3,2,7);for(let i=0;i<4;i++)box(x,"#6b3f10",a+10+i*5,A[1]-10+i%2*7,5,4);x.font="bold 11px system-ui";x.textAlign="center";x.fillStyle="#000";x.fillText("Мистер А",a,A[1]-24);
+ const close_=Math.hypot(p.x-A[0],p.y-A[1])<34;if(close_&&!nearA&&!open)mrA();nearA=close_}
+const steps=[];
+function trail(t){const l=steps[steps.length-1];if(s.city<2&&(!l||Math.hypot(p.x-l[0],p.y-l[1])>13)){steps.push([p.x,p.y,s.city]);if(steps.length>24)steps.shift()}
+ steps.forEach(([a,b,c],i)=>{if(c==s.city&&c<2)box(x,"rgba(80,100,140,"+i/70+")",a-6+i%2*8,b+11,4,4)})}
+const life0=life;life=function(m,t){life0(m,t);const lit=(a,b,r,c)=>{const g=x.createRadialGradient(a,b,2,a,b,r);g.addColorStop(0,c);g.addColorStop(1,"#0000");box(x,g,a-r,b-r,r*2,r*2)};
+ box(x,"#2a1a5a30",0,0,720,900);for(const [a,b,w,h] of m.places){lit(a+w/2,b+18,w*.7,"#ffd76a40");lit(a+w/2,b+h+4,30,"#ffb34755")}lit(p.x,p.y,60,"#fff2c033")};
+// ===== ещё фразы =====
+[[["Я не ревную! Кто она?!","Это кассирша из Пятёрочки","Никто","А тебе-то что"],["Держи зонт. Мне просто лишний.","Пойдём под одним","Ок","Идёт снег, какой зонт"],["Если напишешь первым, я тебя убью.","Уже пишу завещание","Не напишу","Давай тогда ты"],["Ты мне вообще не нравишься. Что делаешь в субботу?","Не нравлюсь тебе по графику","Сплю","Иду к другой"]],
+[["Я установила камеру в твой роутер","В роутерах нет камер. Но старание ценю","Ого","Помаши маме"],["У тебя в телефоне контакт «Мама». Кто это?","Главный админ моей жизни","Мама","Секрет"],["Я сварила суп. Ты будешь. Весь.","Неси тазик","Немножко","Я на диете"],["Мы знакомы 4 минуты. Как назовём детей?","Ctrl и Alt, а третий Delete","Потом решим","Каких детей?!"]],
+[["...можно я просто посижу?","Конечно. Дам плед и зарядку","Сиди","Расскажи анекдот!"],["...ты умеешь чинить наушники?","Умею. И молча","Наверно","КУПИ НОВЫЕ"],["...я репетировала «привет» два часа","Получилось идеально","Мм","Слабовато"],["...мой кот тебя одобрил","Это высшая награда","Ясно","А он кто такой?"]],
+[["Назови причину общаться с тобой.","Я знаю, где кнопка сброса роутера","Я хороший","Мне скучно"],["Твой юмор на уровне BIOS.","Зато грузится первым","Обидно","Сама ты BIOS"],["Я прочитала 14 книг за месяц.","А я все сообщения об ошибках","Круто","А картинки там были?"],["Чувства это баг.","Тогда не будем патчить","Возможно","ПЛАЧУ"]],
+[["Давай слепим снеговика-сисадмина!","Вместо носа флешка","Давай","У меня лапки"],["Я назвала голубя Евгением!","Евгений, моё почтение","Мило","Их едят?"],["Ура! Зима! Батарейки! Всё!","УРА БАТАРЕЙКИ!","Ага","Ты пила монстра?"],["У меня в кармане 8 мандаринов!","Это лучшее приданое","Дай один","Зачем столько?"]]].forEach((l,k)=>dm[k].push(...l));
+jobs.push([0,"Бабушка: «В компьютере кто-то сидит и печатает».","Вытащить вторую беспроводную клавиатуру","Позвать экзорциста","Залить комп святой водой"],[0,"Дед: «Я скачал ещё оперативки из интернета».","Удалить скачанную дрянь","Спросить ссылку","Скачать ему ещё"],[0,"Сосед: «Интернет кончился, долейте».","Проверить оплату провайдеру","Принести канистру","Отжать кабель"],[1,"Шаурмист: «Ноут пахнет чесночным соусом».","Обесточить и разобрать","Посолить","Включить погромче"],[1,"Охранник: «Камеры показывают вчера».","Настроить время на регистраторе","Жить вчерашним днём","Арестовать камеру"],[2,"Директор: «Сделайте, чтобы вайфай был быстрее, но бесплатно».","Переставить роутер и сменить канал","Обернуть роутер фольгой целиком","Кричать на него"]);
+quiz.push(["Что такое кэш?","Быстрая память для частых данных","Зарплата админа","Кашель сервера"],["Зачем комп перезагружают?","Сбросить зависшие процессы","Чтобы он отдохнул","Из вредности"],["Что такое VPN?","Защищённый туннель через сеть","Вид пылесоса","Пароль от подъезда"],["Что делает термопаста?","Передаёт тепло на радиатор","Клеит процессор навсегда","Вкусная"],["Где обычно лежат скачанные файлы?","В папке «Загрузки»","В проводах","У деда"],["Что такое пинг 999?","Очень большая задержка","Победа","Номер службы спасения"]);
+intro.push("Препод: «Кто спит, тот на пересдаче». Спят все","Пара в 8:00. Ты здесь только телом","Препод объясняет дискеты. С душой","В аудитории -5, препод в ушанке");
+good.push("Препод: «Я двадцать лет этого ждал». +1 📚","Отличник посмотрел на тебя с ненавистью. +1 📚");
+fail.push("«Садитесь. Нет, не сюда. Домой».","Препод записал твой ответ, чтобы показать коллегам и поплакать.","Мел сломался сам.");
+talk.push(["«Что ты умеешь?»","Чинить вайфай взглядом","Ну, всякое","Шевелить ушами"],["«Почему ты в свитере с роутером?»","Это парадный","Холодно","Мама выбрала"]);
+events.push("Клиентка накормила пельменями и спросила, женат ли ты.","Попугай клиента выучил слово «перезагрузи».","Клиент предложил оплату банкой варенья, но потом сжалился.","В системнике жил носок. Ты его освободил.");
+rants.push("«У меня мышка против меня сговорилась!»","«Это не я промахнулся, это он неправильно стоял!»","«Всё, удаляю игру. Вот после этого боя. И после следующего».","«Кто чат включил?! Мама, не заходи, я в эфире!»");
+chat.push("бабушка_Зина: внучек, это телевизор?","админ123: скилл не найден","сосед_снизу: не ори");
+// меню
+open=true;
+$("set").onclick=()=>{$("ask").hidden=false;setTimeout(()=>$("ask").hidden=true,2000)};
+$("play").onclick=()=>{$("menu").hidden=true;show("Ты всего лишь маленький сисадмин из города Бронницы...\n\nВ кармане 200₽, за спиной шарага, впереди тысячи сломанных принтеров.\n\nГоворят, в Москве водятся альтушки, а 324-й берёт по 200₽ в одну сторону.\n\nНачало твоего пути...",[["Начать путь",close]])};
 hud();requestAnimationFrame(frame);
 </script></body></html>
